@@ -1,0 +1,9 @@
+[core]
+	repositoryformatversion = 0
+	filemode = false
+	bare = true
+	symlinks = false
+	ignorecase = true
+[remote "new"]
+	url = https://github.com/KarthickRamAlagar/AETHER-DEM-Correction.git
+	fetch = +refs/heads/*:refs/remotes/new/*
