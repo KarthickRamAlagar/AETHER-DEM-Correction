@@ -28,6 +28,8 @@ def get_model_info():
         "training_rows": reg["dataset"]["rows"],
         "frozen_strip_rmse": round(frozen["RMSE"], 4),
         "frozen_strip_mae": round(frozen["MAE"], 4),
+        "frozen_strip_r2": (round(frozen["R2"], 3) if frozen.get("R2") is not None else None),
+        "cv_r2": (round(reg["validation"]["cv_4strip_pooled"]["R2"], 3) if reg["validation"].get("cv_4strip_pooled", {}).get("R2") is not None else None),
         "raw_dem_rmse_same_strip": round(raw["RMSE"], 4),
         "improvement_vs_raw_pct": round(100 * (1 - frozen["RMSE"] / raw["RMSE"]), 1),
         "validation_design": reg["validation"]["design"],

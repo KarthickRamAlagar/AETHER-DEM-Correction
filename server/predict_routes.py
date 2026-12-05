@@ -28,6 +28,24 @@ from predict_v2 import predict_elevation_error, _load_artifact, v2_available   #
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from dem_correction.config import DATA_INTERIM
 
+# --- v2.1.0 terrain-context features (computed per request from the CartoDEM mosaic; None -> v2.0.0 fallback) ---
+sys.path.insert(0, str(Path(__file__).parent.parent / "model" / "helpers"))
+import terrain_ms
+_MOSAIC_CANDIDATES = [DATA_INTERIM / "terrain" / "mosaic.npy", Path(__file__).parent.parent / "data" / "interim" / "terrain" / "mosaic.npy"]
+_mosaic = None
+
+def _terrain_features(lat: float, lon: float):
+    global _mosaic
+    try:
+        if _mosaic is None:
+            path = next((p for p in _MOSAIC_CANDIDATES if p.exists()), None)
+            if path is None:
+                return None
+            _mosaic = terrain_ms.open_mosaic(path)
+        return terrain_ms.features_for_point(_mosaic, lat, lon)
+    except Exception:
+        return None
+
 router = APIRouter(prefix="/api/predict", tags=["prediction"])
 
 RASTER_BAND_ORDER = [
@@ -133,6 +151,9 @@ def predict_area(request: AreaPredictRequest):
                 uncertainty_weights[f] * min(1.0, max(0.0, point_values[f] / 10)) for f in uncertainty_weights
             ) / total_weight
 
+    terrain = _terrain_features(request.latitude, request.longitude)
+    if terrain:
+        point_values.update(terrain)      # complete set -> v2.1.0; otherwise predict_v2 uses v2.0.0
     result = predict_elevation_error(point_values)
 
     if "interval_half_width_m" in result:       # v2 model: risk comes from the terrain-aware interval width

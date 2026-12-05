@@ -30,3 +30,5 @@ datasets_review.txt
 ops/ops_config.json
 ops/_rendered/
 ops/run/
+
+data/interim/terrain/

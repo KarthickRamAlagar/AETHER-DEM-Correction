@@ -563,6 +563,7 @@ export default function SettingsPage() {
                 {modelInfo && (
                   <>
                     <div className="flex justify-between"><span className="text-ink-400">Accuracy on unseen test strip</span><span className="text-white font-mono">{modelInfo.frozen_strip_rmse} m RMSE (raw DEM: {modelInfo.raw_dem_rmse_same_strip} m)</span></div>
+                    {modelInfo.frozen_strip_r2 != null && (<div className="flex justify-between"><span className="text-ink-400">R² on unseen test strip</span><span className="text-white font-mono">{modelInfo.frozen_strip_r2}{modelInfo.cv_r2 != null ? ` (spatial CV: ${modelInfo.cv_r2})` : ""}</span></div>)}
                     <div className="flex justify-between"><span className="text-ink-400">Improvement vs raw DEM</span><span className="text-white font-mono">{modelInfo.improvement_vs_raw_pct}%</span></div>
                     <div className="flex justify-between"><span className="text-ink-400">Training points / features</span><span className="text-white font-mono">{modelInfo.training_rows.toLocaleString()} / {modelInfo.n_features}</span></div>
                   </>
