@@ -1,0 +1,198 @@
+{
+  "model_version": "v2.1.0",
+  "created_utc": "2026-12-05T14:09:57.428930Z",
+  "algorithm": "LightGBM (v2.0.0 tuned params, L2) on 29 parity-safe features + 36 multi-scale terrain features (65 inputs)",
+  "target": "elevation_error_signed = elevation_ref - raw_z ; corrected = raw_z + predicted_error",
+  "dataset": {
+    "file": "golden_dataset.parquet",
+    "rows": 1221593,
+    "sha256": "a582d5ea05c2cb3c37abc3c96c9a43260ee78a33d304268922e709e38e1f0f1c"
+  },
+  "feature_schema": [
+    "aspect_cos",
+    "aspect_sin",
+    "band_B02",
+    "band_B03",
+    "band_B04",
+    "band_B08",
+    "band_B11",
+    "band_B12",
+    "bsi",
+    "elev_mean_3x3",
+    "elev_std_3x3",
+    "evi",
+    "general_curvature",
+    "hillshade",
+    "ndsi",
+    "ndvi",
+    "ndvi_mean_3x3",
+    "ndwi",
+    "planform_curvature",
+    "profile_curvature",
+    "raw_z",
+    "relative_slope_position",
+    "shadow_index",
+    "slope_deg",
+    "slope_mean_5x5",
+    "slope_std_5x5",
+    "terrain_region_class",
+    "tpi",
+    "tri",
+    "rel_h_5",
+    "sd_5",
+    "rel_h_11",
+    "sd_11",
+    "rel_h_21",
+    "sd_21",
+    "rel_h_41",
+    "sd_41",
+    "rel_h_81",
+    "sd_81",
+    "h_above_min_11",
+    "h_below_max_11",
+    "h_above_min_41",
+    "h_below_max_41",
+    "h_above_min_81",
+    "h_below_max_81",
+    "slope_mean_11",
+    "slope_mean_21",
+    "slope_mean_41",
+    "tilt_21",
+    "tilt_61",
+    "rel_h_161",
+    "sd_161",
+    "rel_h_321",
+    "sd_321",
+    "h_above_min_161",
+    "h_below_max_161",
+    "h_above_valley_41",
+    "d_n_5",
+    "d_s_5",
+    "d_e_5",
+    "d_w_5",
+    "d_n_20",
+    "d_s_20",
+    "d_e_20",
+    "d_w_20"
+  ],
+  "extra_feature_source": "terrain_ms.py on CartoDEM 30 m tiles (lat 25-28N, lon 80-84E); needs data/interim/terrain/mosaic.npy at serving time",
+  "hyperparameters": {
+    "n_estimators": 183,
+    "learning_rate": 0.02063005787880737,
+    "num_leaves": 30,
+    "min_child_samples": 181,
+    "reg_lambda": 27.131491172684214,
+    "colsample_bytree": 0.50622103019894,
+    "subsample": 0.8495217128129622,
+    "subsample_freq": 1,
+    "random_state": 42
+  },
+  "validation": {
+    "design": "10 km blocks, 5 km buffer, 5 longitude strips (seed 42); strip 3 frozen final test; selection by 4-strip spatial CV",
+    "cv_4strip_pooled": {
+      "n": 962229,
+      "RMSE": 2.892149379550191,
+      "R2": 0.2880110070651539,
+      "MAE": 1.4643065820267296,
+      "MedAE": 0.9973041980323742,
+      "LE90": 2.8536630268817857,
+      "Bias": 0.1829217502831414,
+      "RMSE_nonvoid": 1.9835035222920023,
+      "RMSE_plains": 1.890198960246055,
+      "RMSE_foothill": 4.455317841555368
+    },
+    "cv_4strip_pooled_F29_same_rows": {
+      "n": 962229,
+      "RMSE": 2.989347916049614,
+      "R2": 0.2393501822383074,
+      "MAE": 1.5498369923294282,
+      "MedAE": 1.0657766796617674,
+      "LE90": 3.0476170997370584,
+      "Bias": 0.19513207214503686,
+      "RMSE_nonvoid": 2.0623205681238863,
+      "RMSE_plains": 1.966444689457659,
+      "RMSE_foothill": 4.592054820864219
+    },
+    "cv_per_fold": [
+      {
+        "fold": 0,
+        "n": 241872,
+        "RMSE_F29": 1.9875790577482981,
+        "R2_F29": 0.009506853296372353,
+        "RMSE_F65": 1.9255168904263753,
+        "R2_F65": 0.07039742972743557
+      },
+      {
+        "fold": 1,
+        "n": 287477,
+        "RMSE_F29": 1.8449274510581701,
+        "R2_F29": -0.04290647685052118,
+        "RMSE_F65": 1.728966281838919,
+        "R2_F65": 0.08407518292576877
+      },
+      {
+        "fold": 2,
+        "n": 256114,
+        "RMSE_F29": 3.1005683994087825,
+        "R2_F29": 0.23548143643989627,
+        "RMSE_F65": 3.0028241479295184,
+        "R2_F65": 0.2829239762236998
+      },
+      {
+        "fold": 4,
+        "n": 176766,
+        "RMSE_F29": 4.875898639259038,
+        "R2_F29": 0.3106049088519277,
+        "RMSE_F65": 4.746908596369392,
+        "R2_F65": 0.346597807390853
+      }
+    ],
+    "frozen_strip": {
+      "n": 259364,
+      "RMSE": 3.9259497251419506,
+      "R2": 0.45378885864571283,
+      "MAE": 2.058440393890742,
+      "MedAE": 1.3368126071853104,
+      "LE90": 3.8446624979123554,
+      "Bias": -0.06966370398229099,
+      "RMSE_nonvoid": 2.49509134106791,
+      "RMSE_plains": 2.078254777155187,
+      "RMSE_foothill": 5.761313020564415,
+      "target_variance": 28.21817439704113
+    },
+    "frozen_strip_v2_0_0": {
+      "RMSE": 4.0556,
+      "R2": 0.41711709876863345,
+      "note": "R2 derived from the stored v2.0.0 RMSE and this strip's target variance; not re-scored"
+    },
+    "frozen_strip_raw_dem": {
+      "RMSE": 6.0677,
+      "MAE": 3.1828
+    },
+    "note": "Hyper-parameters not re-tuned. Features chosen on CV strips only; the frozen strip was scored once for this model. CV models use a 300k-row training subsample per fold; final artifact uses all rows."
+  },
+  "intervals": {
+    "tri_edges": [
+      0.11437395215034483,
+      0.2003646939992904
+    ],
+    "q90": {
+      "0": 2.2540891790143993,
+      "1": 2.363405774139945,
+      "2": 2.7876043074257373,
+      "3": 3.28556109971307,
+      "4": 3.207272357971774,
+      "5": 7.638601512274374
+    },
+    "alpha": 0.1,
+    "calibration": "out-of-fold residuals, 4 CV strips, v2.1.0 (65 features), finite-sample quantile",
+    "groups": "terrain_region_class*3 + tri tertile",
+    "frozen_coverage": 0.844118690334819
+  },
+  "selection_rule": "outputs/selection_rule.md",
+  "known_limits": [
+    "Study area is Gangetic Plain with Himalayan foothill margin (lat 25-28N), not high Himalaya",
+    "R2 is limited by missing canopy / building height; label noise is not the limit",
+    "Points outside the 12-tile CartoDEM area must use the 29-feature v2.0.0 model"
+  ]
+}

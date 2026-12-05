@@ -11,6 +11,27 @@ HERE = Path(__file__).parent
 V2_PATH = HERE / "saved" / "dem_correction_model_v2.pkl"
 DISAGREEMENT_THRESHOLD_METERS = 5.0   # same safety rule as v1 (reference models vs. primary model)
 _art = None
+V21_PATH = HERE / "saved" / "dem_correction_model_v2_1.pkl"
+_art21 = None
+
+def v21_available() -> bool:
+    return V21_PATH.exists()
+
+def _load_artifact21():
+    global _art21
+    if _art21 is None:
+        _art21 = joblib.load(V21_PATH)
+    return _art21
+
+def _select_artifact(feature_values: dict):
+    """v2.1.0 (65 features) ONLY when all of its extra terrain features are really supplied; otherwise v2.0.0 (29).
+    Missing terrain features are never filled with medians - that would silently degrade the prediction."""
+    if v21_available() and v2_available():
+        a21 = _load_artifact21(); base = set(_load_artifact()["feature_order"])
+        extra = [f for f in a21["feature_order"] if f not in base]
+        if extra and all(feature_values.get(f) is not None for f in extra):
+            return a21
+    return _load_artifact()
 
 def v2_available() -> bool:
     return V2_PATH.exists()
@@ -41,7 +62,7 @@ def predict_elevation_error(feature_values: dict) -> dict:
     if not v2_available():
         from predict import predict_elevation_error as old
         return old(feature_values)
-    art = _load_artifact(); order = art["feature_order"]; med = art["imputation_medians"]
+    art = _select_artifact(feature_values); order = art["feature_order"]; med = art["imputation_medians"]
     row = {f: (feature_values[f] if feature_values.get(f) is not None else med[f]) for f in order}
     X = pd.DataFrame([row])[order].astype(np.float32)
     p_main = float(art["lgbm_model"].predict(X)[0])
@@ -61,8 +82,9 @@ def predict_elevation_error(feature_values: dict) -> dict:
         # --- additive fields (old clients ignore them) ---
         "model_version": art["model_version"],
         "interval_lower": round(lo, 4), "interval_upper": round(hi, 4), "interval_half_width_m": round(half, 3),
-        "interval_method": "terrain-aware conformal, nominal 90% (observed ~85% on unseen strip)",
+        "interval_method": f"terrain-aware conformal, nominal 90% (observed ~{round(100 * art['conformal'].get('frozen_coverage', 0.855))}% on unseen strip)",
         "validated_on": "frozen unseen longitude strip (spatial hold-out)",
+        "feature_set": f"{len(order)} inputs", "validated_r2": art.get("validated_r2"),
     }
     if not reliable:
         res["warning"] = (f"The reference models disagree by {spread:.1f} m with the main model - the inputs may not form a "
@@ -71,7 +93,7 @@ def predict_elevation_error(feature_values: dict) -> dict:
 
 def explain(feature_values: dict, top_k: int = 8) -> dict:
     """Local explanation: exact TreeSHAP of the primary model (LightGBM pred_contrib). Contributions sum to predicted_error."""
-    art = _load_artifact(); order = art["feature_order"]; med = art["imputation_medians"]
+    art = _select_artifact(feature_values); order = art["feature_order"]; med = art["imputation_medians"]
     row = {f: (feature_values[f] if feature_values.get(f) is not None else med[f]) for f in order}
     X = pd.DataFrame([row])[order].astype(np.float32)
     c = art["lgbm_model"].predict(X, pred_contrib=True)[0]
